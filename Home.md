@@ -1,0 +1,79 @@
+Welcome to the vvv wiki!
+参考https://github.com/NimaQu/ss-panel-v3-mod_Uim/wiki/%E5%89%8D%E7%AB%AF%E5%AE%89%E8%A3%85
+
+cd /你的网站目录  例：cd /www/wwwroot/sspanel
+apt update
+apt install git -y
+git clone -b master https://github.com/NimaQu/ss-panel-v3-mod_Uim.git tmp && mv tmp/.git . && rm -rf tmp && git reset --hard
+chown -R root:root *
+chmod -R 755 *
+chown -R www:www storage
+php composer.phar install
+mv tool/alipay-f2fpay vendor/
+mv -f tool/cacert.pem vendor/guzzle/guzzle/src/Guzzle/Http/Resources/
+mv -f tool/autoload_classmap.php vendor/composer/
+
+伪静态
+
+location / {
+  try_files $uri $uri/ /index.php$is_args$args;
+  }
+配置数据库
+登陆数据库
+
+mysql -u root -p                                       // 这里需要输入密码
+mysql>CREATE DATABASE database_name;                   //新建数据库
+mysql>use database_name;                               // 选择数据库
+mysql>source /网站目录/sql/glzjin_all.sql  // 导入.sql文件
+
+配置sspanel
+cd /网站目录
+cp config/.config.php.example config/.config.php
+vi config/.config.php
+lnmp restart
+创建管理员并同步用户
+php xcat createAdmin          //创建管理员
+php xcat syncusers            //同步用户
+php xcat initQQWry            //下载IP解析库
+php xcat resetTraffic         //重置流量
+php xcat initdownload         //下载ssr程式
+设置定时任务
+执行crontab -e命令，添加以下四段
+
+30 22 * * * php /网站目录/xcat sendDiaryMail
+0 0 * * * php -n /网站目录/xcat dailyjob
+*/1 * * * * php /网站目录/xcat checkjob
+*/1 * * * * php /网站目录/xcat syncnode
+如果要用到半径，需要添加下面这三条配置sspanel
+cd /home/wwwroot/你的域名
+cp config/.config.php.example config/.config.php
+vi config/.config.php
+lnmp restart
+着重介绍面对面支付设置部分
+
+$System_Config['payment_system']='f2fpay';
+ #alipay,f2fpay
+$System_Config['f2fpay_app_id']='';               
+$System_Config['f2fpay_p_id']='';
+$System_Config['alipay_public_key']='';
+$System_Config['merchant_private_key']='';
+第一个位置：$ System_Config ['f2fpay_app_id'] =“这个是支付宝商家平台里的APPID，开通收款码服务后进入支付宝商家平台签约管理，查看PID和密钥 https://openhome.alipay.com/平台/ keyManage.htm 有一个基础应用，就是那个APPID
+
+第二个位置：$ System_Config ['f2fpay_p_id']这个是收款的支付宝账号，用来确认阿里消息正确性的 。https: //openhome.alipay.com/platform/keymanage.htm ? keyType = partner签约管理里合作伙伴身份PID
+
+第三个位置：$ System_Config ['alipay_public_key']指的是这里的支付宝公钥，注意是支付宝公钥。
+
+第四个位置：$ System_Config ['merchant_private_key']这个是你自己的私钥。
+
+创建管理员并同步用户
+php xcat createAdmin          //创建管理员
+php xcat syncusers            //同步用户
+php xcat initQQWry            //下载IP解析库
+php xcat resetTraffic         //重置流量
+
+*/1 * * * * php /网站目录/xcat synclogin
+*/1 * * * * php /网站目录/xcat syncvpn
+*/1 * * * * php -n /网站目录/xcat syncnas
+
+
+

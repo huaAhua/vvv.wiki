@@ -4,7 +4,7 @@ Welcome to the vvv wiki!
 cd /你的网站目录  例：cd /www/wwwroot/sspanel 
 apt update 
 apt install git -y 
-git clone -b master https://github.com/NimaQu/ss-panel-v3-mod_Uim.git tmp && mv tmp/.git . && rm -rf tmp && git reset --hard 
+git clone -b master https://github.com/huaAhua/vvv.git tmp && mv tmp/.git . && rm -rf tmp && git reset --hard 
 chown -R root:root * 
 chmod -R 755 * 
 chown -R www:www storage 
